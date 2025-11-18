@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ms Musingi Fortune Mueni Student Portal</title>
+
+<style>
+  :root{
+    --bg:#f5f7fb;
+    --card:#fff;
+    --accent:#1f6feb;
+    --accent-dark:#1554a2;
+    --muted:#6b7280;
+    --font:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+
+  *{box-sizing:border-box;font-family:var(--font);}
+
+  body{margin:0;background:var(--bg);color:#0b1320;}
+
+  header{
+    background:var(--accent);
+    color:#fff;
+    padding:15px 20px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    box-shadow:0 3px 8px rgba(0,0,0,0.2);
+  }
+
+  header h1{margin:0;font-size:1.5em;}
+  header h2{margin:0;font-size:1.2em;}
+
+  nav a{
+    color:#fff;
+    text-decoration:none;
+    margin-left:15px;
+    font-weight:bold;
+    cursor:pointer;
+  }
+
+  nav a:hover{text-decoration:underline;}
+
+  .hidden{display:none;}
+
+  .container{
+    max-width:1200px;
+    margin:20px auto;
+    padding:10px;
+  }
+
+  .card{
+    background:var(--card);
+    padding:20px;
+    border-radius:12px;
+    box-shadow:0 6px 18px rgba(0,0,0,0.08);
+    margin-bottom:20px;
+  }
+
+  table{width:100%;border-collapse:collapse;margin-top:10px;}
+  th,td{padding:10px;border-bottom:1px solid #eee;text-align:center;}
+  th{color:var(--muted);}
+
+  button{
+    padding:8px 12px;
+    border:none;
+    border-radius:6px;
+    background:var(--accent);
+    color:#fff;
+    cursor:pointer;
+  }
+
+  button:hover{background:var(--accent-dark);}
+
+  input{
+    padding:8px;
+    border:1px solid #ccc;
+    border-radius:6px;
+    margin:5px 0;
+    width:100%;
+  }
+
+  footer{
+    text-align:center;
+    padding:20px;
+    background:#fff;
+    border-top:1px solid #ddd;
+    margin-top:20px;
+    color:#555;
+    font-size:0.9em;
+  }
+
+  .tx-log{
+    max-height:150px;
+    overflow:auto;
+    font-size:14px;
+  }
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>Kirinyaga Star Academy</h1>
+  <h2>Ms Musingi Fortune Mueni</h2>
+
+  <!-- Navigation hidden before login -->
+  <nav id="main-nav" class="hidden">
+    <a onclick="showSection('dashboard')">Dashboard</a>
+    <a onclick="showSection('fees')">Fees</a>
+    <a onclick="showSection('results')">Results</a>
+    <a onclick="showSection('requests')">Requests</a>
+    <a onclick="logout()">Logout</a>
+  </nav>
+</header>
+
+
+<div class="container">
+
+  <!-- LOGIN SCREEN -->
+  <div id="login-screen" class="card">
+    <h2>Student Login</h2>
+    <input type="text" id="username" placeholder="Enter Student ID or Email">
+    <input type="password" id="password" placeholder="Password">
+    <button onclick="login()">Login</button>
+    <p style="font-size:14px;color:gray;">Use any details (Demo). Example: <b>AM MS Sonnie</b></p>
+  </div>
+
+
+  <!-- MAIN PORTAL -->
+  <div id="portal" class="hidden">
+
+    <!-- DASHBOARD -->
+    <div id="dashboard" class="card hidden">
+      <h2 id="welcome">Welcome</h2>
+      <p>Total Subjects: <span id="total-subjects"></span></p>
+      <p>Average Grade: <span id="average-grade"></span></p>
+
+      <div class="card">
+        <strong>Last Semester Transactions</strong>
+        <div id="tx-log" class="tx-log">No transactions yet</div>
+      </div>
+    </div>
+
+    <!-- FEES -->
+    <div id="fees" class="card hidden">
+      <h2>Fees & Payments</h2>
+      <p>Total Fees: KES <span id="fee-total">22700</span></p>
+
+      <input type="number" id="pay-amount" placeholder="Enter amount">
+      <button onclick="payFees()">Pay</button>
+
+      <h3>Payment History</h3>
+      <div id="fee-log" class="tx-log">No payments yet.</div>
+    </div>
+
+    <!-- RESULTS -->
+    <div id="results" class="card hidden">
+      <h2>Academic Results</h2>
+      <table>
+        <thead>
+          <tr><th>Subject</th><th>Grade</th></tr>
+        </thead>
+        <tbody id="results-table"></tbody>
+      </table>
+    </div>
+
+    <!-- REQUESTS -->
+    <div id="requests" class="card hidden">
+      <h2>Student Requests</h2>
+      <p>This section is for sending messages or making requests to Ms Musingi.</p>
+    </div>
+
+  </div>
+</div>
+
+
+<footer>
+  &copy; 2025 Kirinyaga Star Academy | Student Portal (Demo Version)
+</footer>
+
+
+
+<script>
+  // STUDENT DEMO DATA
+  let currentStudent = {
+    name:"AM MS Sonnie",
+    balance:0,
+    feesPaid:[],
+    results:{
+      "English":"A","Mathematics":"B","Kiswahili":"B","Biology":"C","Chemistry":"B",
+      "Physics":"B","ICT":"A","History":"C","Geography":"B","CRE":"A"
+    }
+  };
+
+
+  // LOGIN FUNCTION
+  function login(){
+    document.getElementById("login-screen").classList.add("hidden");
+    document.getElementById("portal").classList.remove("hidden");
+    document.getElementById("main-nav").classList.remove("hidden");
+
+    document.getElementById("welcome").textContent = "Welcome, " + currentStudent.name;
+
+    renderResults();
+    updateDashboard();
+    renderFees();
+  }
+
+
+  // LOGOUT FUNCTION
+  function logout(){
+    if(confirm("Are you sure you want to logout?")){
+      document.getElementById("portal").classList.add("hidden");
+      document.getElementById("main-nav").classList.add("hidden");
+      document.getElementById("login-screen").classList.remove("hidden");
+
+      document.getElementById("username").value="";
+      document.getElementById("password").value="";
+    }
+  }
+
+
+  // SHOW SECTIONS
+  function showSection(section){
+    ["dashboard","fees","results","requests"].forEach(s=>{
+      document.getElementById(s).classList.add("hidden");
+    });
+    document.getElementById(section).classList.remove("hidden");
+  }
+
+
+  // RENDER RESULTS
+  function renderResults(){
+    const tbody = document.getElementById("results-table");
+    tbody.innerHTML = "";
+
+    for(let subject in currentStudent.results){
+      tbody.innerHTML += `
+        <tr>
+          <td>${subject}</td>
+          <td>${currentStudent.results[subject]}</td>
+        </tr>
+      `;
+    }
+  }
+
+
+  // UPDATE DASHBOARD
+  function updateDashboard(){
+    const grades = Object.values(currentStudent.results);
+    const points = {A:5,B:4,C:3,D:2,E:1};
+
+    const avg = (grades.reduce((a,b)=>a+points[b],0)/grades.length).toFixed(2);
+
+    document.getElementById("total-subjects").textContent = grades.length;
+    document.getElementById("average-grade").textContent = avg;
+
+    const tx = document.getElementById("tx-log");
+    tx.innerHTML = currentStudent.feesPaid.length ?
+      currentStudent.feesPaid.map(a=>`Paid KES ${a}<br>`).join("") :
+      "No transactions yet";
+  }
+
+
+  // FEES FUNCTIONS
+  function renderFees(){
+    const log = document.getElementById("fee-log");
+    log.innerHTML = currentStudent.feesPaid.length ?
+      currentStudent.feesPaid.map(a=>`Paid KES ${a} <br>`).join("") :
+      "No payments yet.";
+  }
+
+  function payFees(){
+    let amount = parseInt(document.getElementById("pay-amount").value);
+
+    if(!amount || amount <= 0){
+      alert("Enter valid amount");
+      return;
+    }
+
+    currentStudent.feesPaid.push(amount);
+    currentStudent.balance += amount;
+
+    document.getElementById("pay-amount").value = "";
+    updateDashboard();
+    renderFees();
+
+    alert("Payment of KES " + amount + " recorded!");
+  }
+
+</script>
+
+</body>
+</html>
